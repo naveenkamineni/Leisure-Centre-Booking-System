@@ -1,0 +1,39 @@
+{
+  "pattern": {
+    "Saturday": [
+      {
+        "time": "Morning",
+        "exercise": "Yoga",
+        "maxCapacity": 4
+      },
+      {
+        "time": "Afternoon",
+        "exercise": "Zumba",
+        "maxCapacity": 4
+      },
+      {
+        "time": "Evening",
+        "exercise": "Aquacise",
+        "maxCapacity": 4
+      }
+    ],
+    "Sunday": [
+      {
+        "time": "Morning",
+        "exercise": "Body Fit",
+        "maxCapacity": 4
+      },
+      {
+        "time": "Afternoon",
+        "exercise": "Body Blitz",
+        "maxCapacity": 4
+      },
+      {
+        "time": "Evening",
+        "exercise": "Yoga",
+        "maxCapacity": 4
+      }
+    ]
+  },
+  "startDate": "2026-02-21"
+}

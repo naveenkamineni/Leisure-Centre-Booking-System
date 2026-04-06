@@ -1,0 +1,37 @@
+[
+  {
+    "id": "1",
+    "name": "Yoga",
+    "description": "Mind and body wellness",
+    "price": 30.0,
+    "icon": "🧘"
+  },
+  {
+    "id": "2",
+    "name": "Zumba",
+    "description": "Fun dance fitness",
+    "price": 40.0,
+    "icon": "💃"
+  },
+  {
+    "id": "3",
+    "name": "Aquacise",
+    "description": "Water-based fitness",
+    "price": 25.0,
+    "icon": "🏊"
+  },
+  {
+    "id": "4",
+    "name": "Body Fit",
+    "description": "General fitness training",
+    "price": 50.0,
+    "icon": "💪"
+  },
+  {
+    "id": "5",
+    "name": "Body Blitz",
+    "description": "High-intensity workout",
+    "price": 35.0,
+    "icon": "⚡"
+  }
+]
