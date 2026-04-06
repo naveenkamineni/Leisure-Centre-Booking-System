@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furze Field Leisure Centre - FLC</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <h1>FLC</h1>
+                <p class="logo-text">Furze Field Leisure Centre</p>
+            </div>
+            <div class="nav-menu">
+                <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="#" onclick="handleMenuClick('availability')">View Availability</a>
+                    <a href="#" onclick="handleMenuClick('book')">Book Slot</a>
+                    <a href="#" onclick="handleMenuClick('reschedule')">Reschedule Booking</a>
+                    <a href="#" onclick="handleMenuClick('cancel')">Cancel Booking</a>
+                    <a href="#" onclick="handleMenuClick('rate')">Rate Service</a>
+                    <a href="#" onclick="handleMenuClick('report')">Generate Report</a>
+                    <a href="#" onclick="handleMenuClick('search')">Search Bookings</a>
+                    <hr>
+                    <a href="#" onclick="handleMenuClick('exit')" class="exit-btn">Save & Exit</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Quick Reference Guide -->
+    <section class="quick-reference">
+        <div class="reference-container">
+            <div class="reference-item">
+                <h4>📅 Days:</h4>
+                <p><strong>1</strong> = Saturday | <strong>2</strong> = Sunday</p>
+            </div>
+            <div class="reference-item">
+                <h4>⏰ Times:</h4>
+                <p><strong>1</strong> = Morning | <strong>2</strong> = Afternoon | <strong>3</strong> = Evening</p>
+            </div>
+            <div class="reference-item highlight">
+                <h4>👥 Capacity:</h4>
+                <p><strong>4 members per slot</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <section class="welcome-section" id="welcomeSection">
+            <div class="welcome-content">
+                <h2>Welcome to Furze Field Leisure Centre</h2>
+                <p class="welcome-subtitle">Your Fitness & Wellness Hub</p>
+                <p class="welcome-description">Discover our premium fitness and wellness services designed to help you achieve your health goals.</p>
+                <button class="btn-primary" onclick="scrollToServices()">Explore Services</button>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section class="services-section" id="servicesSection">
+            <h2>Our Services</h2>
+            <p class="section-subtitle">Choose from our premium fitness and wellness programs</p>
+            <div class="services-grid" id="servicesGrid">
+                <!-- Dynamically loaded from API -->
+            </div>
+        </section>
+
+        <!-- Availability Section -->
+        <section class="availability-section" id="availabilitySection" style="display: none;">
+            <div class="availability-container">
+                <h2>📅 Check Weekly Availability</h2>
+                
+                <!-- Date Picker -->
+                <div class="date-picker-container">
+                    <label for="availabilityDatePicker">Select Date:</label>
+                    <input type="date" id="availabilityDatePicker" onchange="loadWeeklySchedule()">
+                </div>
+                
+                <div id="scheduleContent">
+                    <!-- Dynamically loaded from API -->
+                </div>
+                <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+            </div>
+        </section>
+
+        <!-- Booking Section -->
+        <section class="booking-section" id="bookingSection" style="display: none;">
+            <div class="booking-container">
+                <h2>🎯 Book a Slot</h2>
+                
+                <!-- Quick Reference Guide -->
+                <div class="booking-guide">
+                    <h3>📋 Available Services:</h3>
+                    <div class="services-list">
+                        <div class="service-item">🧘 Yoga (£30)</div>
+                        <div class="service-item">💃 Zumba (£40)</div>
+                        <div class="service-item">🏊 Aquacise (£25)</div>
+                        <div class="service-item">💪 Body Fit (£50)</div>
+                        <div class="service-item">⚡ Body Blitz (£35)</div>
+                    </div>
+                </div>
+
+                <form id="bookingForm" onsubmit="submitBooking(event)">
+                    <!-- Name Input -->
+                    <div class="form-group">
+                        <label for="nameInput">Enter a Name:</label>
+                        <input type="text" id="nameInput" required placeholder="Enter your name">
+                    </div>
+
+                    <!-- Phone Input -->
+                    <div class="form-group">
+                        <label for="phoneInput">Phone Number:</label>
+                        <input type="tel" id="phoneInput" required placeholder="Enter your phone number">
+                    </div>
+
+                    <!-- Date Selection (Calendar) -->
+                    <div class="form-group">
+                        <label for="bookingDatePicker">📅 Select Weekend Date:</label>
+                        <input type="date" id="bookingDatePicker" required onchange="displayBookingSchedules()">
+                        <small style="display: block; margin-top: 0.5rem; color: #666;">Only weekends (Saturday & Sunday) available</small>
+                    </div>
+
+                    <!-- Hidden Day field (set by date picker) -->
+                    <input type="hidden" id="dayInput">
+                    <input type="hidden" id="dateInput">
+
+                    <!-- Schedules Display -->
+                    <div id="schedulesContainer" style="display: none;">
+                        <!-- Selected Date Schedule -->
+                        <div class="day-schedule-section" id="selectedDateScheduleSection">
+                            <h4>📅 Schedule <span id="selectedDateHeader"></span></h4>
+                            <div class="day-schedule-label">Available Time Slots:</div>
+                            <table class="schedule-table booking-schedule-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Exercise</th>
+                                        <th>Bookings (Max 4)</th>
+                                        <th>Availability</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="selectedDateScheduleBody">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Time Selection -->
+                    <div class="form-group" id="timeSelectGroup" style="display: none;">
+                        <label for="timeSelect">Select Time:</label>
+                        <select id="timeSelect" required onchange="updateAvailableServices()">
+                            <option value="">-- Choose --</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Afternoon">Afternoon</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                    </div>
+
+                    <!-- Booking Actions -->
+                    <div class="booking-actions" id="bookingActionsGroup" style="display: none;">
+                        <button type="submit" class="btn-primary">Book Now</button>
+                        <button type="button" class="btn-secondary" onclick="closeAction()">Cancel</button>
+                    </div>
+                </form>
+                
+                <!-- Booking Confirmation -->
+                <div id="bookingConfirmation" style="display: none;">
+                    <div class="confirmation-box">
+                        <p>✅ Successfully booked!</p>
+                        <p>Booking ID: <strong id="confirmBookingId"></strong></p>
+                        <p id="confirmBookingDetails"></p>
+                        <p>Price: <strong id="confirmPrice"></strong></p>
+                        <div class="rating-section">
+                            <p>Would you like to rate this service now? (y/n)</p>
+                            <div class="rating-buttons">
+                                <button type="button" class="btn-small" onclick="openRatingForm()">Yes</button>
+                                <button type="button" class="btn-small" onclick="resetBookingFlow()">No</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rating Form -->
+                    <div id="ratingForm" style="display: none;">
+                        <h3>Rate your experience</h3>
+                        <label>Enter rating (1-5):</label>
+                        <div class="rating-input">
+                            <button type="button" class="rating-btn" data-rating="1">1</button>
+                            <button type="button" class="rating-btn" data-rating="2">2</button>
+                            <button type="button" class="rating-btn" data-rating="3">3</button>
+                            <button type="button" class="rating-btn" data-rating="4">4</button>
+                            <button type="button" class="rating-btn" data-rating="5">5</button>
+                        </div>
+                        <p id="ratingMessage"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Bookings Section -->
+        <section class="search-section" id="searchSection" style="display: none;">
+            <div class="search-container">
+                <h2>Search Your Bookings</h2>
+                <div class="search-form">
+                    <input type="tel" id="searchPhone" placeholder="Enter your phone number" maxlength="20">
+                    <button onclick="searchBookings()" class="btn-primary">Search</button>
+                </div>
+                <div id="searchResults"></div>
+                <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+            </div>
+        </section>
+
+        <!-- Reschedule Section -->
+        <section class="reschedule-section" id="rescheduleSection" style="display: none;">
+            <div class="reschedule-container">
+                <h2>Reschedule Booking</h2>
+                <form id="rescheduleForm" onsubmit="submitReschedule(event)">
+                    <div class="form-group">
+                        <label for="rescheduleBookingId">Booking ID:</label>
+                        <input type="text" id="rescheduleBookingId" required placeholder="Enter your booking ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="rescheduleDate">New Date:</label>
+                        <input type="date" id="rescheduleDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rescheduleTime">New Time:</label>
+                        <select id="rescheduleTime" required>
+                            <option value="">-- Choose --</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Afternoon">Afternoon</option>
+                            <option value="Evening">Evening</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="rescheduleService">New Service:</label>
+                        <input type="text" id="rescheduleService" required placeholder="Enter service name">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Reschedule</button>
+                        <button type="button" class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+                    </div>
+                </form>
+                <div id="rescheduleMessage"></div>
+            </div>
+        </section>
+
+        <!-- Cancel Booking Section -->
+        <section class="cancel-section" id="cancelSection" style="display: none;">
+            <div class="cancel-container">
+                <h2>Cancel Booking</h2>
+                <div class="form-group">
+                    <label for="cancelBookingId">Booking ID:</label>
+                    <input type="text" id="cancelBookingId" required placeholder="Enter your booking ID">
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="submitCancel()">Cancel Booking</button>
+                    <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+                </div>
+                <div id="cancelMessage"></div>
+            </div>
+        </section>
+
+        <!-- Rate Booking Section -->
+        <section class="rate-section" id="rateSection" style="display: none;">
+            <div class="rate-container">
+                <h2>Rate Your Booking</h2>
+                <div class="form-group">
+                    <label for="rateBookingId">Booking ID:</label>
+                    <input type="text" id="rateBookingId" required placeholder="Enter your booking ID">
+                </div>
+                <div class="form-group">
+                    <label for="rateInput">Rating (1-5):</label>
+                    <input type="number" id="rateInput" min="1" max="5" required placeholder="Enter rating 1 to 5">
+                </div>
+                <div class="form-actions">
+                    <button class="btn-primary" onclick="submitRatingFromForm()">Submit Rating</button>
+                    <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+                </div>
+                <div id="rateMessage"></div>
+            </div>
+        </section>
+
+        <!-- Report Section -->
+        <section class="report-section" id="reportSection" style="display: none;">
+            <div class="report-container">
+                <h2>📊 Generate Report</h2>
+                <div class="report-filter">
+                    <div class="date-range-picker">
+                        <label for="reportFromDate">From Date:</label>
+                        <input type="date" id="reportFromDate" value="2026-02-21">
+                        <label for="reportToDate">To Date:</label>
+                        <input type="date" id="reportToDate" value="2026-02-22">
+                        <button onclick="generateReport()" class="btn-primary">Generate Report</button>
+                    </div>
+                </div>
+                <div id="reportContent">
+                    <!-- Dynamically loaded report -->
+                </div>
+                <div class="report-actions" style="margin-top: 20px; display: none;" id="reportActions">
+                    <button onclick="downloadReport()" class="btn-primary">📥 Download Report (PDF)</button>
+                    <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+                </div>
+                <div id="reportActionsNoData" style="display: none;">
+                    <button class="btn-secondary" onclick="closeAction()">Back to Menu</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Confirmation Message -->
+        <section id="confirmationSection" style="display: none;">
+            <div class="confirmation-container">
+                <div class="confirmation-message">
+                    <h2>✓ Booking Confirmed!</h2>
+                    <p id="confirmationDetails"></p>
+                    <button class="btn-primary" onclick="backToWelcome()">Back to Home</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Furze Field Leisure Centre. All rights reserved.</p>
+        <p>Contact: info@flc.com | Phone: +44 (0) 1234 567890</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
